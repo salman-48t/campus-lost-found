@@ -1,0 +1,156 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap');
+
+.home {
+  height: 100vh;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  overflow: hidden;
+}
+
+/* DARK OVERLAY */
+
+.overlay {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* HERO CONTENT */
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+
+  text-align: center;
+
+  color: white;
+
+  padding: 20px;
+
+  animation: fadeIn 2s ease;
+}
+
+/* MAIN TITLE */
+
+.hero-content h1 {
+  font-family: 'Orbitron', sans-serif;
+
+  font-size: 78px;
+
+  font-weight: 700;
+
+  letter-spacing: 3px;
+
+  margin-bottom: 20px;
+
+  text-shadow: 0 5px 20px rgba(0, 0, 0, 0.6);
+}
+
+/* SUBTITLE */
+
+.hero-content p {
+  font-family: 'Poppins', sans-serif;
+
+  font-size: 24px;
+
+  max-width: 850px;
+
+  margin: auto;
+
+  margin-bottom: 40px;
+
+  line-height: 1.6;
+
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* BUTTONS */
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+
+  flex-wrap: wrap;
+}
+
+.primary-btn,
+.secondary-btn {
+  padding: 16px 35px;
+
+  border: none;
+  border-radius: 40px;
+
+  font-size: 18px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.3s ease;
+}
+
+/* PRIMARY BUTTON */
+
+.primary-btn {
+  background: #0078d4;
+  color: white;
+}
+
+.primary-btn:hover {
+  background: #005ea6;
+
+  transform: scale(1.05);
+}
+
+/* SECONDARY BUTTON */
+
+.secondary-btn {
+  background: transparent;
+
+  border: 2px solid white;
+
+  color: white;
+}
+
+.secondary-btn:hover {
+  background: white;
+  color: black;
+
+  transform: scale(1.05);
+}
+
+/* FADE ANIMATION */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+  .hero-content h1 {
+    font-size: 42px;
+  }
+
+  .hero-content p {
+    font-size: 18px;
+  }
+
+}

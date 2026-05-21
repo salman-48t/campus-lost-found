@@ -1,0 +1,165 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap');
+
+.search-page {
+  min-height: 100vh;
+
+  background: linear-gradient(to bottom, #eef5ff, #dcecff);
+
+  padding: 50px 40px;
+}
+
+/* HEADER */
+
+.search-header {
+  text-align: center;
+
+  margin-bottom: 50px;
+}
+
+.search-header h1 {
+  font-family: 'Orbitron', sans-serif;
+
+  font-size: 55px;
+
+  color: #003366;
+
+  margin-bottom: 15px;
+}
+
+.search-header p {
+  font-family: 'Poppins', sans-serif;
+
+  font-size: 18px;
+
+  color: #555;
+
+  margin-bottom: 30px;
+}
+
+/* SEARCH INPUT */
+
+.search-header input {
+  width: 400px;
+
+  max-width: 90%;
+
+  padding: 16px 25px;
+
+  border: none;
+
+  border-radius: 40px;
+
+  font-size: 18px;
+
+  outline: none;
+
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+
+  transition: 0.3s;
+}
+
+.search-header input:focus {
+  transform: scale(1.03);
+
+  box-shadow: 0 6px 20px rgba(0,119,204,0.3);
+}
+
+/* ITEMS GRID */
+
+.items-container {
+  display: grid;
+
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+
+  gap: 30px;
+}
+
+/* CARD */
+
+.item-card {
+  background: white;
+
+  border-radius: 20px;
+
+  overflow: hidden;
+
+  box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+
+  transition: 0.3s ease;
+}
+
+.item-card:hover {
+  transform: translateY(-10px);
+
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* IMAGE */
+
+.item-card img {
+  width: 100%;
+
+  height: 220px;
+
+  object-fit: cover;
+}
+
+/* INFO */
+
+.item-info {
+  padding: 20px;
+}
+
+.item-info h2 {
+  font-family: 'Poppins', sans-serif;
+
+  font-size: 24px;
+
+  color: #003366;
+
+  margin-bottom: 10px;
+}
+
+.item-info p {
+  color: #666;
+
+  margin-bottom: 20px;
+
+  font-size: 16px;
+}
+
+/* BUTTON */
+
+.item-info button {
+  padding: 12px 25px;
+
+  border: none;
+
+  border-radius: 30px;
+
+  background: #0077cc;
+
+  color: white;
+
+  font-size: 15px;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+}
+
+.item-info button:hover {
+  background: #005ea6;
+
+  transform: scale(1.05);
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+  .search-header h1 {
+    font-size: 38px;
+  }
+
+}

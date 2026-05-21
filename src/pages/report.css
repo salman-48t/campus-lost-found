@@ -1,0 +1,189 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap');
+
+.report-page {
+  min-height: 100vh;
+
+  background: linear-gradient(to bottom, #eef5ff, #dcecff);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 50px 20px;
+}
+
+/* CONTAINER */
+
+.report-container {
+  width: 100%;
+  max-width: 700px;
+
+  background: white;
+
+  padding: 40px;
+
+  border-radius: 25px;
+
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+
+  animation: fadeIn 1s ease;
+}
+
+/* TITLE */
+
+.report-container h1 {
+  font-family: 'Orbitron', sans-serif;
+
+  font-size: 45px;
+
+  color: #003366;
+
+  text-align: center;
+
+  margin-bottom: 15px;
+}
+
+/* SUBTITLE */
+
+.report-container p {
+  text-align: center;
+
+  color: #666;
+
+  margin-bottom: 35px;
+
+  font-size: 17px;
+
+  font-family: 'Poppins', sans-serif;
+}
+
+/* FORM */
+
+.report-form {
+  display: flex;
+  flex-direction: column;
+
+  gap: 20px;
+}
+
+/* INPUTS */
+
+.report-form input,
+.report-form textarea {
+  padding: 16px 20px;
+
+  border: none;
+
+  border-radius: 15px;
+
+  background: #f4f8ff;
+
+  font-size: 16px;
+
+  outline: none;
+
+  transition: 0.3s;
+
+  font-family: 'Poppins', sans-serif;
+}
+
+.report-form input:focus,
+.report-form textarea:focus {
+  background: white;
+
+  box-shadow: 0 0 0 3px rgba(0,119,204,0.2);
+}
+
+/* UPLOAD BOX */
+
+.upload-box {
+  background: #0077cc;
+
+  color: white;
+
+  padding: 16px;
+
+  border-radius: 15px;
+
+  text-align: center;
+
+  cursor: pointer;
+
+  font-weight: 600;
+
+  transition: 0.3s;
+}
+
+.upload-box:hover {
+  background: #005ea6;
+}
+
+/* IMAGE PREVIEW */
+
+.preview-image {
+  width: 100%;
+
+  height: 300px;
+
+  object-fit: cover;
+
+  border-radius: 20px;
+
+  margin-top: 10px;
+}
+
+/* BUTTON */
+
+.report-form button {
+  padding: 16px;
+
+  border: none;
+
+  border-radius: 40px;
+
+  background: #0077cc;
+
+  color: white;
+
+  font-size: 18px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+}
+
+.report-form button:hover {
+  background: #005ea6;
+
+  transform: scale(1.03);
+}
+
+/* ANIMATION */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+  .report-container {
+    padding: 25px;
+  }
+
+  .report-container h1 {
+    font-size: 32px;
+  }
+
+}
