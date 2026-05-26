@@ -1,189 +1,126 @@
-import { useLocation, Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./itemdetails.css";
 
 function ItemDetails() {
-
   const location = useLocation();
-
+  const navigate = useNavigate();
   const item = location.state;
-
-  // CHECK LOGIN STATUS
-
-  const isLoggedIn =
-    localStorage.getItem("isLoggedIn");
-
-  // CURRENT USER
-
   const currentUser =
     JSON.parse(localStorage.getItem("currentUser"));
-
-  // ITEM NOT FOUND
+  const isLoggedIn = localStorage.getItem("isLoggedIn");
+  const itemImages = item?.images?.length
+    ? item.images
+    : [item?.image].filter(Boolean);
 
   if (!item) {
-
     return (
-
       <div className="details-page">
-
-        <div className="details-card">
-
-          <div className="details-info">
-
-            <h1>Item Not Found</h1>
-
-            <p>
-              The requested item does not exist.
-            </p>
-
-          </div>
-
-        </div>
-
+        <section className="details-shell">
+          <h1>Item Not Found</h1>
+          <p>The requested item does not exist.</p>
+        </section>
       </div>
     );
   }
-
-  // LOGIN REQUIRED
 
   if (!isLoggedIn) {
-
     return (
-
       <div className="details-page">
-
-        <div className="details-card">
-
-          <div className="details-info">
-
-            <h1>Login Required</h1>
-
-            <p>
-              You must login to view complete
-              item details and contact information.
-            </p>
-
-            <Link to="/login">
-
-              <button className="login-btn">
-                Go To Login
-              </button>
-
-            </Link>
-
-          </div>
-
-        </div>
-
+        <section className="details-shell details-login">
+          <h1>Login Required</h1>
+          <p>
+            Login to view contact details and start a registered-user chat.
+          </p>
+          <Link to="/login" className="details-primary">
+            Go To Login
+          </Link>
+        </section>
       </div>
     );
   }
 
-  // FULL DETAILS AFTER LOGIN
+  const canChat =
+    currentUser &&
+    item.ownerId !== "guest" &&
+    currentUser.studentId !== item.ownerId;
 
   return (
-
     <div className="details-page">
-
-      <div className="details-card">
-
-        {/* IMAGE */}
-
-        {item.image && (
-
-          <img
-            src={item.image}
-            alt={item.name}
-            className="details-image"
-          />
-
-        )}
-
-        {/* ITEM INFORMATION */}
-
-        <div className="details-info">
-
-          <h1>{item.name}</h1>
-
-          <p>
-            <strong>Location:</strong>
-            {" "}
-            {item.location}
-          </p>
-
-          <p>
-            <strong>Date:</strong>
-            {" "}
-            {item.date}
-          </p>
-
-          <p>
-            <strong>Reported By:</strong>
-            {" "}
-            {item.ownerName}
-          </p>
-
-          <p>
-            <strong>Reporter Email:</strong>
-            {" "}
-            {item.email}
-          </p>
-
-          <p>
-            <strong>Description:</strong>
-          </p>
-
-          <div className="description-box">
-            {item.description}
-          </div>
-
-          {/* CONTACT SECTION */}
-
-          <div className="contact-box">
-
-            <h3>
-              Contact Reporter
-            </h3>
-
-            <p>
-              Use the email below to contact
-              the person who reported this item.
-            </p>
-
-            <a
-              href={`mailto:${item.email}`}
-              className="contact-btn"
-            >
-              Email Reporter
-            </a>
-
-          </div>
-
-          {/* OWNER MESSAGE */}
-
-          {
-            currentUser?.studentId === item.ownerId && (
-
-              <div className="owner-box">
-
-                <h3>
-                  Your Report
-                </h3>
-
-                <p>
-                  You are the owner of this report.
-                  You can delete this item from
-                  the Search Items page after recovery.
-                </p>
-
-              </div>
-
-            )
-          }
-
+      <section className="details-shell">
+        <div className="details-media">
+          {itemImages.length > 0 ? (
+            itemImages.map((image) => (
+              <img key={image} src={image} alt={item.name} />
+            ))
+          ) : (
+            <div className="details-placeholder">No Image</div>
+          )}
         </div>
 
-      </div>
+        <div className="details-info">
+          <span className="details-status">
+            {item.visible === false ? "Hidden" : "Visible"}
+          </span>
+          <h1>{item.name}</h1>
+          <div className="details-grid">
+            <div>
+              <strong>Location</strong>
+              <p>{item.location}</p>
+            </div>
+            <div>
+              <strong>Date</strong>
+              <p>{item.date}</p>
+            </div>
+            <div>
+              <strong>Reported By</strong>
+              <p>{item.ownerName || "Guest User"}</p>
+            </div>
+            <div>
+              <strong>Email</strong>
+              <p>{item.email}</p>
+            </div>
+          </div>
 
+          <div className="details-panel">
+            <h2>Description</h2>
+            <p>{item.description || "No description provided."}</p>
+          </div>
+
+          {(item.locationGuide || item.locationImages?.length > 0) && (
+            <div className="details-panel">
+              <h2>Location Guide</h2>
+              <p>{item.locationGuide || "Location images are attached."}</p>
+              {item.locationImages?.length > 0 && (
+                <div className="details-location-images">
+                  {item.locationImages.map((image) => (
+                    <img key={image} src={image} alt="Location guide" />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="details-actions">
+            <a href={`mailto:${item.email}`} className="details-primary">
+              Email Reporter
+            </a>
+            {canChat && (
+              <button
+                onClick={() => navigate("/chat", { state: { item } })}
+                className="details-secondary"
+              >
+                Chat With Reporter
+              </button>
+            )}
+          </div>
+
+          {item.ownerId === "guest" && (
+            <p className="details-note">
+              Chat is disabled because this report was submitted by a guest.
+            </p>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

@@ -189,6 +189,67 @@
   color: #555;
 }
 
+.reported-edit-form {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 12px;
+
+  padding: 20px;
+}
+
+.reported-edit-form input,
+.reported-edit-form textarea {
+
+  border: 1px solid #d8e1ea;
+
+  border-radius: 8px;
+
+  font: inherit;
+
+  padding: 11px;
+}
+
+.reported-actions {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-top: 14px;
+}
+
+.reported-actions button {
+
+  background: #0077cc;
+
+  border: none;
+
+  border-radius: 8px;
+
+  color: white;
+
+  cursor: pointer;
+
+  font-weight: 700;
+
+  padding: 10px 14px;
+}
+
+.reported-actions button[type="button"] {
+
+  background: #6b7888;
+}
+
+.reported-actions button.danger {
+
+  background: #d92d20;
+}
+
 /* NO ITEMS */
 
 .no-items {

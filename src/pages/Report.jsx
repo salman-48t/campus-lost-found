@@ -1,205 +1,191 @@
 import { useState } from "react";
+import { reportItem } from "../services/api";
 import "./report.css";
 
+function readFiles(files, callback) {
+  const readers = Array.from(files).map(
+    (file) =>
+      new Promise((resolve) => {
+        const reader = new FileReader();
+
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      })
+  );
+
+  Promise.all(readers).then(callback);
+}
+
 function ReportItem() {
-
-  const [itemName, setItemName] = useState("");
-  const [location, setLocation] = useState("");
-  const [email, setEmail] = useState("");
-  const [date, setDate] = useState("");
-  const [description, setDescription] = useState("");
-  const [image, setImage] = useState(null);
-
-  // CURRENT LOGGED IN USER
-
   const currentUser =
     JSON.parse(localStorage.getItem("currentUser"));
 
-  // IMAGE PREVIEW
+  const [activeTab, setActiveTab] = useState("item");
+  const [itemName, setItemName] = useState("");
+  const [location, setLocation] = useState("");
+  const [email, setEmail] = useState(currentUser?.email || "");
+  const [date, setDate] = useState("");
+  const [description, setDescription] = useState("");
+  const [images, setImages] = useState([]);
+  const [locationGuide, setLocationGuide] = useState("");
+  const [locationImages, setLocationImages] = useState([]);
 
-  const handleImageChange = (e) => {
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
-    const file = e.target.files[0];
+    try {
+      await reportItem({
+        itemName,
+        location,
+        email: email || currentUser?.email || "",
+        date,
+        description,
+        image: images[0] || "",
+        images,
+        locationGuide,
+        locationImages,
+        ownerId: currentUser?.studentId || "guest",
+        ownerName: currentUser?.fullName || "Guest User",
+        ownerEmail: currentUser?.email || email,
+      });
 
-    if (file) {
-
-      const imageURL = URL.createObjectURL(file);
-
-      setImage(imageURL);
-
+      alert("Item Reported Successfully!");
+      setItemName("");
+      setLocation("");
+      setEmail(currentUser?.email || "");
+      setDate("");
+      setDescription("");
+      setImages([]);
+      setLocationGuide("");
+      setLocationImages([]);
+      setActiveTab("item");
+    } catch (error) {
+      alert(error.message || "Server connection failed");
     }
-  };
-
-  // SUBMIT FORM
-
-  const handleSubmit = (e) => {
-
-    e.preventDefault();
-
-    const newItem = {
-
-      id: Date.now(),
-
-      name: itemName,
-
-      location: location,
-
-      email: email,
-
-      date: date,
-
-      description: description,
-
-      image: image,
-
-      // SAVE OWNER INFORMATION
-
-      ownerId:
-        currentUser?.studentId || "guest",
-
-      ownerName:
-        currentUser?.fullName || "Guest User",
-
-    };
-
-    // GET EXISTING ITEMS
-
-    const existingItems =
-      JSON.parse(localStorage.getItem("lostItems")) || [];
-
-    // ADD NEW ITEM
-
-    existingItems.push(newItem);
-
-    // SAVE TO LOCAL STORAGE
-
-    localStorage.setItem(
-      "lostItems",
-      JSON.stringify(existingItems)
-    );
-
-    alert("Item Reported Successfully!");
-
-    // CLEAR FORM
-
-    setItemName("");
-    setLocation("");
-    setEmail("");
-    setDate("");
-    setDescription("");
-    setImage(null);
   };
 
   return (
     <div className="report-page">
-
       <div className="report-container">
-
         <h1>Report Lost Item</h1>
+        <p>Submit item details and optional location guide information.</p>
 
-        <p>
-          Submit details about your lost item
-          to help others identify it
-        </p>
+        <div className="report-tabs">
+          <button
+            type="button"
+            className={activeTab === "item" ? "active" : ""}
+            onClick={() => setActiveTab("item")}
+          >
+            Item Details
+          </button>
+          <button
+            type="button"
+            className={activeTab === "location" ? "active" : ""}
+            onClick={() => setActiveTab("location")}
+          >
+            Location Guide
+          </button>
+        </div>
 
-        <form
-          className="report-form"
-          onSubmit={handleSubmit}
-        >
-
-          {/* ITEM NAME */}
-
-          <input
-            type="text"
-            placeholder="Item Name"
-            value={itemName}
-            onChange={(e) =>
-              setItemName(e.target.value)
-            }
-            required
-          />
-
-          {/* LOCATION */}
-
-          <input
-            type="text"
-            placeholder="Location Lost"
-            value={location}
-            onChange={(e) =>
-              setLocation(e.target.value)
-            }
-            required
-          />
-
-          {/* CONTACT EMAIL */}
-
-          <input
-            type="email"
-            placeholder="Contact Email"
-            value={email}
-            onChange={(e) =>
-              setEmail(e.target.value)
-            }
-            required
-          />
-
-          {/* DATE */}
-
-          <input
-            type="date"
-            value={date}
-            onChange={(e) =>
-              setDate(e.target.value)
-            }
-            required
-          />
-
-          {/* DESCRIPTION */}
-
-          <textarea
-            placeholder="Item Description"
-            rows="5"
-            value={description}
-            onChange={(e) =>
-              setDescription(e.target.value)
-            }
-          ></textarea>
-
-          {/* IMAGE UPLOAD */}
-
-          <label className="upload-box">
-
-            Upload Item Image
-
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageChange}
-              hidden
-            />
-
-          </label>
-
-          {/* IMAGE PREVIEW */}
-
-          {image && (
-            <img
-              src={image}
-              alt="Preview"
-              className="preview-image"
-            />
+        <form className="report-form" onSubmit={handleSubmit}>
+          {activeTab === "item" ? (
+            <>
+              <input
+                type="text"
+                placeholder="Item Name"
+                value={itemName}
+                onChange={(event) => setItemName(event.target.value)}
+                required
+              />
+              <input
+                type="text"
+                placeholder="Location Lost"
+                value={location}
+                onChange={(event) => setLocation(event.target.value)}
+                required
+              />
+              <input
+                type="email"
+                placeholder="Contact Email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+              <input
+                type="date"
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+                required
+              />
+              <textarea
+                placeholder="Item Description"
+                rows="5"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+              <label className="upload-box">
+                Upload Item Images
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={(event) =>
+                    readFiles(event.target.files, setImages)
+                  }
+                  hidden
+                />
+              </label>
+              {images.length > 0 && (
+                <div className="preview-grid">
+                  {images.map((image) => (
+                    <img
+                      key={image}
+                      src={image}
+                      alt="Item preview"
+                      className="preview-image"
+                    />
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <textarea
+                placeholder="Detailed location guide, nearby landmark, floor, room, entrance, or directions"
+                rows="7"
+                value={locationGuide}
+                onChange={(event) => setLocationGuide(event.target.value)}
+              />
+              <label className="upload-box">
+                Upload Location Guide Images
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={(event) =>
+                    readFiles(event.target.files, setLocationImages)
+                  }
+                  hidden
+                />
+              </label>
+              {locationImages.length > 0 && (
+                <div className="preview-grid">
+                  {locationImages.map((image) => (
+                    <img
+                      key={image}
+                      src={image}
+                      alt="Location guide preview"
+                      className="preview-image"
+                    />
+                  ))}
+                </div>
+              )}
+            </>
           )}
 
-          {/* SUBMIT BUTTON */}
-
-          <button type="submit">
-            Submit Report
-          </button>
-
+          <button type="submit">Submit Report</button>
         </form>
-
       </div>
-
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { registerUser } from "../services/api";
 import "./register.css";
 
 export default function Register() {
@@ -16,7 +17,7 @@ export default function Register() {
 
   // REGISTER FUNCTION
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
 
     e.preventDefault();
 
@@ -38,51 +39,20 @@ export default function Register() {
       return;
     }
 
-    // NEW USER OBJECT
+    try {
+      await registerUser({
+        fullName,
+        studentId,
+        email,
+        password,
+      });
 
-    const newUser = {
+      alert("Registration Successful!");
 
-      fullName,
-
-      studentId,
-
-      email,
-
-      password,
-
-    };
-
-    // GET EXISTING USERS
-
-    const existingUsers =
-      JSON.parse(localStorage.getItem("users")) || [];
-
-    // CHECK IF USER EXISTS
-
-    const userExists = existingUsers.find(
-      (user) =>
-        user.studentId === studentId
-    );
-
-    if (userExists) {
-
-      alert("Student ID already registered");
-
-      return;
+      navigate("/login");
+    } catch (error) {
+      alert(error.message);
     }
-
-    // SAVE USER
-
-    existingUsers.push(newUser);
-
-    localStorage.setItem(
-      "users",
-      JSON.stringify(existingUsers)
-    );
-
-    alert("Registration Successful!");
-
-    navigate("/login");
   };
 
   return (

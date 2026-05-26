@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { FaUserShield } from "react-icons/fa";
+import { loginUser } from "../services/api";
 import "./login.css";
 
 export default function Login() {
@@ -13,30 +15,19 @@ export default function Login() {
 
   // LOGIN FUNCTION
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
 
     e.preventDefault();
 
-    // GET ALL USERS
-
-    const users =
-      JSON.parse(localStorage.getItem("users")) || [];
-
-    // FIND MATCHED USER
-
-    const matchedUser = users.find(
-      (user) =>
-        user.studentId === studentId &&
-        user.password === password
-    );
-
-    // LOGIN SUCCESS
-
-    if (matchedUser) {
+    try {
+      const data = await loginUser({
+        identifier: studentId,
+        password,
+      });
 
       localStorage.setItem(
         "currentUser",
-        JSON.stringify(matchedUser)
+        JSON.stringify(data.user)
       );
 
       localStorage.setItem(
@@ -46,14 +37,9 @@ export default function Login() {
 
       alert("Login Successful!");
 
-      navigate("/dashboard");
-    }
-
-    // LOGIN FAILED
-
-    else {
-
-      alert("Invalid Student ID or Password");
+      navigate(data.user.isAdmin ? "/admin" : "/dashboard");
+    } catch (error) {
+      alert(error.message);
     }
   };
 
@@ -85,6 +71,15 @@ export default function Login() {
 
         <div className="login-right">
 
+          <Link
+            className="admin-access-link"
+            to="/admin"
+            title="Admin dashboard"
+          >
+            <FaUserShield />
+            Admin Access
+          </Link>
+
           <h2>Welcome Back</h2>
 
           <p className="subtitle">
@@ -100,7 +95,7 @@ export default function Login() {
 
             <input
               type="text"
-              placeholder="Student ID"
+              placeholder="Student ID or Email"
               value={studentId}
               onChange={(e) =>
                 setStudentId(e.target.value)

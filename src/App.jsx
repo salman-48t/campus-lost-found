@@ -10,6 +10,7 @@ import {
   FaUserCircle,
   FaTachometerAlt,
   FaSignOutAlt,
+  FaUserShield,
 } from "react-icons/fa";
 
 import Home from "./pages/home";
@@ -19,6 +20,9 @@ import ReportItem from "./pages/Report";
 import SearchItems from "./pages/Search";
 import ItemDetails from "./pages/ItemDetails";
 import Dashboard from "./pages/Dashboard";
+import AdminDashboard from "./pages/AdminDashboard";
+import Chat from "./pages/Chat";
+import UserGuide from "./pages/UserGuide";
 import NotFound from "./pages/NotFound";
 
 import "./App.css";
@@ -72,6 +76,10 @@ function AppContent() {
             Report Item
           </Link>
 
+          <Link to="/guide">
+            Guide
+          </Link>
+
           {/* IF USER IS LOGGED IN */}
 
           {currentUser ? (
@@ -101,6 +109,18 @@ function AppContent() {
                   Dashboard
 
                 </Link>
+
+                {currentUser.isAdmin && (
+
+                  <Link to="/admin">
+
+                    <FaUserShield />
+
+                    Admin
+
+                  </Link>
+
+                )}
 
                 <button onClick={handleLogout}>
 
@@ -167,8 +187,23 @@ function AppContent() {
         />
 
         <Route
+          path="/chat"
+          element={<Chat />}
+        />
+
+        <Route
+          path="/guide"
+          element={<UserGuide />}
+        />
+
+        <Route
           path="/dashboard"
           element={<Dashboard />}
+        />
+
+        <Route
+          path="/admin"
+          element={<AdminDashboard />}
         />
 
         <Route

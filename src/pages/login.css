@@ -48,11 +48,36 @@
 }
 
 .login-right {
+  position: relative;
   padding: 60px;
   background: white;
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+.admin-access-link {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f172a;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 9px 13px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.admin-access-link:hover {
+  color: white;
+  background: #2563eb;
+  border-color: #2563eb;
 }
 
 .login-right h2 {

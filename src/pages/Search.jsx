@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "./search.css";
 import { useNavigate } from "react-router-dom";
+import { deleteItem, getItems } from "../services/api";
 
 function SearchItems() {
 
@@ -15,20 +16,26 @@ function SearchItems() {
   const currentUser =
     JSON.parse(localStorage.getItem("currentUser"));
 
-  // LOAD ITEMS FROM LOCAL STORAGE
+  // LOAD ITEMS FROM BACKEND
 
   useEffect(() => {
 
-    const savedItems =
-      JSON.parse(localStorage.getItem("lostItems")) || [];
+    const fetchItems = async () => {
+      try {
+        const data = await getItems();
 
-    setItems(savedItems);
+        setItems(data.items || []);
+      } catch (error) {
+        console.error("Error loading items:", error);
+      }
+    };
 
+    fetchItems();
   }, []);
 
   // DELETE ITEM FUNCTION
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
 
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this item?"
@@ -36,24 +43,25 @@ function SearchItems() {
 
     if (!confirmDelete) return;
 
-    const updatedItems = items.filter(
-      (item) => item.id !== id
-    );
+    try {
+      const data = await deleteItem(
+        id,
+        currentUser.studentId,
+        currentUser.email
+      );
 
-    setItems(updatedItems);
+      setItems(data.items || []);
 
-    localStorage.setItem(
-      "lostItems",
-      JSON.stringify(updatedItems)
-    );
-
-    alert("Item Deleted Successfully");
+      alert("Item Deleted Successfully");
+    } catch (error) {
+      alert(error.message);
+    }
   };
 
   // FILTER ITEMS
 
   const filteredItems = items.filter((item) =>
-    item.name.toLowerCase().includes(search.toLowerCase())
+    String(item.name || "").toLowerCase().includes(search.toLowerCase())
   );
 
   return (
