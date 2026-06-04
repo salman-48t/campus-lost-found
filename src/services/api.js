@@ -76,68 +76,36 @@ function adminQuery(currentUser, extra = {}) {
 }
 
 export function getAdminData(currentUser) {
-  return request(`adminManage?${adminQuery(currentUser).toString()}`).catch(
-    async () => {
-      const data = await request(
-        `searchItems?${adminQuery(currentUser).toString()}`
-      );
-
-      return {
-        success: true,
-        users: [],
-        items: data.items || [],
-      };
-    }
+  return request(
+    `searchItems?mode=admin&${adminQuery(currentUser).toString()}`
   );
 }
 
 export function createAdminRecord(currentUser, type, data) {
-  return request("adminManage", {
+  return request(`searchItems?mode=admin&${adminQuery(currentUser).toString()}`, {
     method: "POST",
     body: JSON.stringify({
       ...data,
       type,
-      adminStudentId: currentUser.studentId,
-      adminEmail: currentUser.email,
     }),
   });
 }
 
 export function updateAdminRecord(currentUser, type, id, data) {
-  if (type === "item") {
-    return request("searchItems", {
-      method: "PUT",
-      body: JSON.stringify({
-        ...data,
-        id,
-        adminStudentId: currentUser.studentId,
-        adminEmail: currentUser.email,
-      }),
-    });
-  }
-
-  return request("adminManage", {
+  return request(`searchItems?mode=admin&${adminQuery(currentUser).toString()}`, {
     method: "PUT",
     body: JSON.stringify({
       ...data,
       id,
       type,
-      adminStudentId: currentUser.studentId,
-      adminEmail: currentUser.email,
     }),
   });
 }
 
 export function deleteAdminRecord(currentUser, type, id) {
-  const query = adminQuery(currentUser, { type, id });
+  const query = adminQuery(currentUser, { mode: "admin", type, id });
 
-  if (type === "item") {
-    return request(`searchItems?${query.toString()}&ownerId=admin`, {
-      method: "DELETE",
-    });
-  }
-
-  return request(`adminManage?${query.toString()}`, {
+  return request(`searchItems?${query.toString()}`, {
     method: "DELETE",
   });
 }
@@ -181,9 +149,7 @@ export function submitFeedback(data) {
 }
 
 export function getFeedback(currentUser) {
-  const query = adminQuery(currentUser);
+  const query = adminQuery(currentUser, { mode: "feedback" });
 
-  return request(`feedback?${query.toString()}`).catch(() =>
-    request(`searchItems?mode=feedback&${query.toString()}`)
-  );
+  return request(`searchItems?${query.toString()}`);
 }

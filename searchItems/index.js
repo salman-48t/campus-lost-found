@@ -6,9 +6,13 @@ const {
     listFeedback,
     removeItem,
     saveFeedback,
+    saveItem,
+    saveUser,
+    updateUser,
+    deleteUser,
     updateItem
 } = require("../shared/storage");
-const { isAdminUser } = require("../shared/admin");
+const { isAdminUser, publicUser } = require("../shared/admin");
 
 const getAdminUser = async (req) => {
     const adminStudentId = String(
@@ -89,6 +93,103 @@ module.exports = async function (context, req) {
             return;
         }
 
+        if (req.method === "GET" && req.query.mode === "admin") {
+            if (!isAdmin) {
+                context.res = {
+                    status: 403,
+                    body: {
+                        success: false,
+                        message: "Admin access required"
+                    }
+                };
+                return;
+            }
+
+            const users = await listUsers();
+
+            context.res = {
+                status: 200,
+                body: {
+                    success: true,
+                    users: users.map(publicUser),
+                    items,
+                    feedback: await listFeedback()
+                }
+            };
+            return;
+        }
+
+        if (req.method === "POST" && req.query.mode === "admin") {
+            if (!isAdmin) {
+                context.res = {
+                    status: 403,
+                    body: {
+                        success: false,
+                        message: "Admin access required"
+                    }
+                };
+                return;
+            }
+
+            const body = req.body || {};
+
+            if (body.type === "user") {
+                const user = {
+                    id: Date.now().toString(),
+                    fullName: String(body.fullName || "").trim(),
+                    studentId: String(body.studentId || "").trim(),
+                    email: String(body.email || "").trim().toLowerCase(),
+                    password: String(body.password || ""),
+                    role: body.role === "admin" ? "admin" : "user",
+                    createdAt: new Date().toISOString()
+                };
+
+                if (!user.fullName || !user.studentId || !user.email || !user.password) {
+                    context.res = {
+                        status: 400,
+                        body: {
+                            success: false,
+                            message: "Full name, student ID, email, and password are required"
+                        }
+                    };
+                    return;
+                }
+
+                await saveUser(user);
+            }
+
+            if (body.type === "item") {
+                await saveItem({
+                    id: Date.now().toString(),
+                    name: String(body.name || body.itemName || "").trim(),
+                    location: String(body.location || "").trim(),
+                    description: String(body.description || "").trim(),
+                    email: String(body.email || "").trim().toLowerCase(),
+                    date:
+                        String(body.date || "").trim() ||
+                        new Date().toISOString().slice(0, 10),
+                    image: String(body.image || "").trim(),
+                    ownerId: String(body.ownerId || "admin").trim(),
+                    ownerName: String(body.ownerName || "Admin").trim(),
+                    visible: body.visible !== false,
+                    createdAt: new Date().toISOString()
+                });
+            }
+
+            const users = await listUsers();
+
+            context.res = {
+                status: 200,
+                body: {
+                    success: true,
+                    users: users.map(publicUser),
+                    items: await listItems(),
+                    feedback: await listFeedback()
+                }
+            };
+            return;
+        }
+
         if (req.method === "POST" && (req.query.mode === "feedback" || req.body?.mode === "feedback")) {
             const body = req.body || {};
             const feedback = {
@@ -125,6 +226,53 @@ module.exports = async function (context, req) {
         }
 
         if (req.method === "PUT") {
+            if (isAdmin && req.query.mode === "admin") {
+                const body = req.body || {};
+
+                if (body.type === "user") {
+                    const updates = {};
+
+                    if (body.fullName !== undefined) {
+                        updates.fullName = String(body.fullName).trim();
+                    }
+
+                    if (body.studentId !== undefined) {
+                        updates.studentId = String(body.studentId).trim();
+                    }
+
+                    if (body.email !== undefined) {
+                        updates.email = String(body.email).trim().toLowerCase();
+                    }
+
+                    if (body.password) {
+                        updates.password = String(body.password);
+                    }
+
+                    if (body.role !== undefined) {
+                        updates.role = body.role === "admin" ? "admin" : "user";
+                    }
+
+                    await updateUser(body.id, updates);
+                }
+
+                if (body.type === "item") {
+                    await updateItem(body.id, itemUpdatesFromBody(body));
+                }
+
+                const users = await listUsers();
+
+                context.res = {
+                    status: 200,
+                    body: {
+                        success: true,
+                        users: users.map(publicUser),
+                        items: await listItems(),
+                        feedback: await listFeedback()
+                    }
+                };
+                return;
+            }
+
             if (!isAdmin) {
                 const body = req.body || {};
                 const id = body.id || req.query.id;
@@ -193,6 +341,32 @@ module.exports = async function (context, req) {
         }
 
         if (req.method === "DELETE") {
+            if (isAdmin && req.query.mode === "admin") {
+                const id = req.query.id || (req.body && req.body.id);
+                const type = req.query.type || (req.body && req.body.type);
+
+                if (type === "user") {
+                    await deleteUser(id);
+                }
+
+                if (type === "item") {
+                    await removeItem(id);
+                }
+
+                const users = await listUsers();
+
+                context.res = {
+                    status: 200,
+                    body: {
+                        success: true,
+                        users: users.map(publicUser),
+                        items: await listItems(),
+                        feedback: await listFeedback()
+                    }
+                };
+                return;
+            }
+
             const id = req.query.id || (req.body && req.body.id);
             const ownerId = req.query.ownerId || (req.body && req.body.ownerId);
             const ownerEmail = req.query.ownerEmail || (req.body && req.body.ownerEmail);

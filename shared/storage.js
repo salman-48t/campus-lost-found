@@ -174,7 +174,12 @@ const getJsonFilePath = (fileName) => {
 
 const readJson = (fileName) => {
   const filePath = getJsonFilePath(fileName);
-  const fileData = fs.readFileSync(filePath, "utf8");
+  const fileBuffer = fs.readFileSync(filePath);
+  let fileData = fileBuffer.toString("utf8");
+
+  if (fileData.includes("\u0000")) {
+    fileData = fileBuffer.toString("utf16le").replace(/^\uFEFF/, "");
+  }
 
   return fileData.trim() ? JSON.parse(fileData) : [];
 };
